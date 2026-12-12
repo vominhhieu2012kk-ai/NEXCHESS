@@ -21,7 +21,11 @@ jobs:
           gradle-version: '8.7'
 
       - name: Extract project
-        run: unzip -o "NEXCHESS_V2_1_Android_Studio(1)(1).zip"
+        run: |
+  ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
+  echo "Found: $ZIP"
+  unzip -o "$ZIP"
+  unzip -o "$ZIP"
 
       - name: Build APK
         run: |
