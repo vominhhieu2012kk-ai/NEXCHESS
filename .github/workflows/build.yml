@@ -14,7 +14,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Java 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,17 +25,21 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      
-      - name: Extract V2.2
+      - name: Extract project
         run: |
           ZIP=$(find . -type f -iname '*V2_2*.zip' -print -quit)
-          if [ -z "$ZIP" ]; then
-            echo "KHONG TIM THAY ZIP V2.2"
-            find . -type f -name '*.zip'
-            exit 1
-          fi
-          echo "Found ZIP: $ZIP"
+          test -n "$ZIP"
           mkdir -p project
           unzip -q "$ZIP" -d project
           test -f project/NEXCHESS_V2_2/settings.gradle
-          
+
+      - name: Build APK
+        run: |
+          gradle -p project/NEXCHESS_V2_2 assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXCHESS-V2.2-APK
+          path: project/NEXCHESS_V2_2/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
